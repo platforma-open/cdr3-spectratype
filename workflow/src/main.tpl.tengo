@@ -283,6 +283,7 @@ wf.body(func(args) {
 
 	// Use pt workflow instead of custom software
 	ptWf := pt.workflow().
+		name("compute-spectratypes").
 		mem("16GiB"). // @TODO: set based on the size of the input
 		cpu(4)
 
