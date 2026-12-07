@@ -15,11 +15,11 @@ import {
   isReceptorRecordAxis,
 } from "./dataset";
 import { defaultSubtitle } from "./label";
-import { deriveTemplateParams } from "./templateParams";
+import { applyParams, deriveTemplateParams } from "./templateParams";
 import type { BlockArgs } from "./types";
 
 export { blockDataModel, initBlockData } from "./dataModel";
-export { deriveTemplateParams } from "./templateParams";
+export { applyParams, deriveTemplateParams } from "./templateParams";
 export { defaultSubtitle } from "./label";
 export * from "./types";
 
@@ -41,6 +41,8 @@ export const platforma = BlockModelV3.create({ dataModel: blockDataModel, kind }
   })
 
   .templateParams(deriveTemplateParams)
+
+  .applyParams(applyParams)
 
   // MiXCR datasets always carry a V gene column; an imported (bare) set carries one only when
   // the file mapped it, so one without a V gene on some chain is not offered at all.

@@ -1,7 +1,7 @@
 import type { GraphMakerState } from "@milaboratories/graph-maker";
 import { DataModelBuilder } from "@platforma-sdk/model";
 import { kind } from "@platforma-open/milaboratories.cdr3-spectratype.kind";
-import type { BlockData, BlockDataV1, BlockParams, LegacyBlockArgs, LegacyUiState } from "./types";
+import type { BlockData, BlockDataV1, LegacyBlockArgs, LegacyUiState } from "./types";
 
 const defaultBubble = (): GraphMakerState => ({
   title: "CDR3 V Spectratype",
@@ -20,30 +20,24 @@ const defaultCdr3 = (): GraphMakerState => ({
 });
 
 /**
- * The state a block starts life in, from the params a template seeded it with — the inverse
- * of `deriveTemplateParams` over every field a user sets by hand.
- *
- * Exported so the round-trip test can drive it directly: `.init` is the only consumer in
- * production, but a projection that drifts from this function is exactly the bug that ships
- * silently while every parser test stays green.
+ * The state a block starts life in. The block declares `applyParams`, so a block seeded by
+ * params is `applyParams(initBlockData(), params)`: this gives the defaults only, and the
+ * params never reach it.
  */
-export const initBlockData = (params?: BlockParams): BlockData => {
-  const lengthType = params?.lengthType ?? "aminoacid";
-  return {
-    datasetRef: params?.datasetRef,
-    filterRef: params?.filterRef,
-    lengthType,
-    scChain: params?.scChain ?? "A",
-    customBlockLabel: params?.customBlockLabel ?? "",
-    // The dataset's label comes from the result pool, which `init` cannot reach; the subtitle
-    // shows the settings part until the block is opened.
-    subtitleLabel: "",
-    weightedFlag: params?.weightedFlag ?? true,
-    bubblePlotState: defaultBubble(),
-    vStackedBarPlotState: defaultVStacked(),
-    cdr3StackedBarPlotState: defaultCdr3(),
-  };
-};
+export const initBlockData = (): BlockData => ({
+  datasetRef: undefined,
+  filterRef: undefined,
+  lengthType: "aminoacid",
+  scChain: "A",
+  customBlockLabel: "",
+  // The dataset's label comes from the result pool, which the model cannot reach; the subtitle
+  // shows the settings part until the block is opened.
+  subtitleLabel: "",
+  weightedFlag: true,
+  bubblePlotState: defaultBubble(),
+  vStackedBarPlotState: defaultVStacked(),
+  cdr3StackedBarPlotState: defaultCdr3(),
+});
 
 export const blockDataModel = new DataModelBuilder({ kind })
   .from<BlockDataV1>("v1")
@@ -69,4 +63,4 @@ export const blockDataModel = new DataModelBuilder({ kind })
     ...rest,
     subtitleLabel: "",
   }))
-  .init(({ params }) => initBlockData(params));
+  .init(() => initBlockData());
