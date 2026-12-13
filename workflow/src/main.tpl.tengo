@@ -283,7 +283,7 @@ wf.body(func(args) {
 
 	// Use pt workflow instead of custom software
 	ptWf := pt.workflow().
-		mem("16GiB"). // @TODO: set based on the size of the input
+		memSlope(12). // 2x measured need per GiB of input TSV
 		cpu(4)
 
 	// Read the input data
