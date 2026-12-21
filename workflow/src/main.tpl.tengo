@@ -4,6 +4,7 @@ xsv := import("@platforma-sdk/workflow-tengo:pframes.xsv")
 ll := import("@platforma-sdk/workflow-tengo:ll")
 pframes := import("@platforma-sdk/workflow-tengo:pframes")
 pSpec := import("@platforma-sdk/workflow-tengo:pframes.spec")
+feats := import("@platforma-sdk/workflow-tengo:feats")
 pt := import("@platforma-sdk/workflow-tengo:pt")
 json := import("json")
 
@@ -282,9 +283,12 @@ wf.body(func(args) {
 	tsv := table.build()
 
 	// Use pt workflow instead of custom software
-	ptWf := pt.workflow().
-		memSlope(12). // 2x measured need per GiB of input TSV
-		cpu(4)
+	ptWf := pt.workflow().cpu(4)
+	if feats.hasBlobSize {
+		ptWf.memSlope(12) // 2x measured need per GiB of input TSV
+	} else {
+		ptWf.mem("16GiB")
+	}
 
 	// Read the input data
 	df := ptWf.frame(tsv, {xsvType: "tsv"})

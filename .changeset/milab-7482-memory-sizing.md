@@ -6,5 +6,4 @@
 "@platforma-open/milaboratories.cdr3-spectratype.kind": patch
 ---
 
-- Spectratype calculation requests memory from the size of its input table instead of a fixed 16 GiB, so small datasets start sooner and large ones get the memory they need
-- Small bug fixes and improvements
+Memory for spectratype calculations scales with the input table size. Backends without input-size support retain the 16 GiB request.
