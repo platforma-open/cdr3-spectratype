@@ -1,4 +1,6 @@
 size := func(wf, hasBlobSize, slope) {
+	// Older backends cannot determine input size.
+	// Preserve the previous 16 GiB allocation on those backends.
 	if hasBlobSize {
 		wf.memSlope(slope)
 	} else {
