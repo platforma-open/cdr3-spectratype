@@ -10,5 +10,5 @@ size := func(wf, hasBlobSize, slope) {
 
 export {
 	sizeExport: func(wf, hasBlobSize) { size(wf, hasBlobSize, 18) },
-	sizeCalculation: func(wf, hasBlobSize) { size(wf, hasBlobSize, 12) }
+	sizeCalculation: func(wf, hasBlobSize) { size(wf, hasBlobSize, 13) }
 }
