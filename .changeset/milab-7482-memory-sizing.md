@@ -6,4 +6,4 @@
 "@platforma-open/milaboratories.cdr3-spectratype.kind": patch
 ---
 
-Memory for spectratype calculations scales with the input table size. Backends without input-size support retain the 16 GiB request.
+Memory for the input export and spectratype calculation scales with the input table size. Backends without input-size support retain the 16 GiB request.

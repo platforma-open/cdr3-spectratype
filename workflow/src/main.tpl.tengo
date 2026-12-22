@@ -4,6 +4,8 @@ xsv := import("@platforma-sdk/workflow-tengo:pframes.xsv")
 ll := import("@platforma-sdk/workflow-tengo:ll")
 pframes := import("@platforma-sdk/workflow-tengo:pframes")
 pSpec := import("@platforma-sdk/workflow-tengo:pframes.spec")
+exportInput := import(":export-input")
+resources := import(":resources")
 feats := import("@platforma-sdk/workflow-tengo:feats")
 pt := import("@platforma-sdk/workflow-tengo:pt")
 json := import("json")
@@ -260,35 +262,11 @@ wf.body(func(args) {
 		traceSpec = f.spec
 	}
 
-	// Build TSV input for pt workflow. Without a subset, the plain builder (unfiltered runs
-	// unchanged). With one, the abundance is the filtered primary and the rest fill its rows.
-	table := is_undefined(filterColumn) ? pframes.tsvFileBuilder() : pframes.tableBuilder("tsv").setColumnJoin("left")
-	table.mem("16GiB") // @TODO: set based on the size of the input
-	table.cpu(4)
-
-	table.setAxisHeader("pl7.app/sampleId", "Sample")
-	if is_undefined(filterColumn) {
-		table.add(cdr3Col, { header: "CDR3" })
-		table.add(abundanceCol, { header: "weight" })
-		table.add(vGeneCol, { header: "vGene" })
-	} else {
-		table.addPrimary("main", {
-			__isPrimaryRef: "v1",
-			column: abundanceCol,
-			filter: filterColumn
-		}, { header: "weight" })
-		table.addColumn(cdr3Col, { header: "CDR3" })
-		table.addColumn(vGeneCol, { header: "vGene" })
-	}
-	tsv := table.build()
+	tsv := exportInput(abundanceCol, cdr3Col, vGeneCol, filterColumn)
 
 	// Use pt workflow instead of custom software
 	ptWf := pt.workflow().cpu(4)
-	if feats.hasBlobSize {
-		ptWf.memSlope(12) // 2x measured need per GiB of input TSV
-	} else {
-		ptWf.mem("16GiB")
-	}
+	resources.sizeCalculation(ptWf, feats.hasBlobSize)
 
 	// Read the input data
 	df := ptWf.frame(tsv, {xsvType: "tsv"})
