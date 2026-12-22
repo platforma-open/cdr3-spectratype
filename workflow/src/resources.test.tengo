@@ -12,6 +12,6 @@ TestTableMemory := func() {
 		configure(wf, false)
 		test.isEqual([slope, "16GiB"], calls)
 	}
-	check(resources.sizeExport, 15)
+	check(resources.sizeExport, 18)
 	check(resources.sizeCalculation, 12)
 }
