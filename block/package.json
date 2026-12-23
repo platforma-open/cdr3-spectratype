@@ -50,7 +50,7 @@
       "support": "mailto:support@milaboratories.com",
       "description": "Calculates CDR3 length distribution histograms to detect clonal expansions in T-cell and B-cell receptor repertoires.",
       "longDescription": "file:../docs/description.md",
-      "changelog": "file:../CHANGELOG.md",
+      "changelog": "file:CHANGELOG.md",
       "tags": [
         "airr",
         "downstream"

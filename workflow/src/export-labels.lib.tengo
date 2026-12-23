@@ -1,0 +1,12 @@
+pt := import("@platforma-sdk/workflow-tengo:pt")
+resources := import(":resources")
+
+export func(labels) {
+	wf := pt.workflow().cpu(1)
+	resources.sizeLabels(wf)
+	wf.frame(pt.p.full(pt.p.column("label", labels))).
+		select(pt.sc.string().fillNull("")).
+		select(pt.sc.axis(labels.spec.axesSpec[0]).alias("sampleId"), pt.col("label")).
+		save("result.tsv")
+	return wf.run().getFile("result.tsv")
+}

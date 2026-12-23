@@ -1,0 +1,32 @@
+pt := import("@platforma-sdk/workflow-tengo:pt")
+feats := import("@platforma-sdk/workflow-tengo:feats")
+resources := import(":resources")
+strings := import("@platforma-sdk/workflow-tengo:strings")
+
+// Keep the plain full join and the subset's abundance-led left join.
+export func(abundance, cdr3, gene, subset) {
+	weight := pt.p.column("weight", abundance)
+	sequence := pt.p.column("CDR3", cdr3)
+	vGene := pt.p.column("vGene", gene)
+	sample := pt.sc.axis(abundance.spec.axesSpec[0]).alias("Sample")
+	key := abundance.spec.axesSpec[1]
+
+	wf := pt.workflow().cpu(4)
+	resources.sizeExport(wf, feats.hasBlobSize)
+	if is_undefined(subset) {
+		// The plain TSV builder writes missing values as quoted empty strings.
+		wf.frame(pt.p.full(sequence, weight, vGene)).
+			select(pt.sc.numeric().fillNull(""), pt.sc.string().fillNull("")).
+			select(
+				pt.sc.axis(key).alias(strings.substituteSpecialCharacters(key.name)), sample,
+				pt.col("CDR3"), pt.col("weight"), pt.col("vGene")
+			).save("result.tsv")
+	} else {
+		filtered := pt.p.inner(weight, pt.p.column("subset", subset))
+		wf.frame(pt.p.outer(filtered, sequence, vGene)).select(
+			sample, pt.sc.axis(key).alias(key.annotations["pl7.app/label"]),
+			pt.col("weight"), pt.col("CDR3"), pt.col("vGene")
+		).save("result.tsv")
+	}
+	return wf.run().getFile("result.tsv")
+}

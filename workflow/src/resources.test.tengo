@@ -1,0 +1,23 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+units := import("@platforma-sdk/workflow-tengo:units")
+resources := import(":resources")
+
+TestTableMemory := func() {
+	settings := func(configure) {
+		opts := {}
+		wf := {}
+		wf.memSlope = func(value) { opts.slope = value; return wf }
+		wf.memFloor = func(value) { opts.floor = value; return wf }
+		wf.memIntercept = func(value) { opts.intercept = value; return wf }
+		configure(wf)
+		return opts
+	}
+	check := func(configure, slope) {
+		test.isEqual({ slope: slope }, settings(func(wf) { configure(wf, true) }))
+		test.isEqual({ slope: 0, floor: 16 * units.GiB, intercept: 16 * units.GiB },
+			settings(func(wf) { configure(wf, false) }))
+	}
+	check(resources.sizeExport, 18)
+	check(resources.sizeCalculation, 13)
+	test.isEqual({ slope: 0, floor: 2 * units.GiB, intercept: 2 * units.GiB }, settings(resources.sizeLabels))
+}
