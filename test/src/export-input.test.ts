@@ -8,6 +8,7 @@ const key = {
   annotations: { "pl7.app/label": "Key" },
 };
 const specs = {
+  labels: { kind: "PColumn", name: "pl7.app/label", valueType: "String", axesSpec: [sample] },
   abundance: {
     kind: "PColumn",
     name: "pl7.app/vdj/readCount",
@@ -33,7 +34,7 @@ tplTest.skipIf(!process.env.PL_ADDRESS)(
     const result = await helper.renderTemplate(
       false,
       { type: "from-file", path: "../workflow/dist/tengo/tpl/test.export-input.test.plj.gz" },
-      ["plain", "filtered"],
+      ["plain", "filtered", "labels"],
       (tx) => {
         const column = (keyLength: number, data: Record<string, number | string>) => {
           const ref = tx.createStruct(
@@ -45,6 +46,7 @@ tplTest.skipIf(!process.env.PL_ADDRESS)(
         };
         return {
           specs: tx.createValue(ML.Pl.JsonObject, JSON.stringify(specs)),
+          labels: column(1, { '["s1"]': "first", '["s2"]': "second" }),
           abundance: column(2, {
             '["s1","k1"]': 10,
             '["s1","k2"]': 5,
@@ -59,7 +61,7 @@ tplTest.skipIf(!process.env.PL_ADDRESS)(
     );
 
     const checkRows = async (
-      output: "plain" | "filtered",
+      output: "plain" | "filtered" | "labels",
       expectedHeader: string,
       expected: string[],
     ) => {
@@ -77,6 +79,7 @@ tplTest.skipIf(!process.env.PL_ADDRESS)(
       deepStrictEqual(data.sort(), expected);
     };
 
+    await checkRows("labels", "sampleId\tlabel", ["s1\tfirst", "s2\tsecond"]);
     await checkRows("plain", "pl7_app_vdj_clonotypeKey\tSample\tCDR3\tweight\tvGene", [
       "k1\ts1\ta\t10\tx",
       "k2\ts1\tb\t5\ty",

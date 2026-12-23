@@ -4,6 +4,7 @@ xsv := import("@platforma-sdk/workflow-tengo:pframes.xsv")
 ll := import("@platforma-sdk/workflow-tengo:ll")
 pframes := import("@platforma-sdk/workflow-tengo:pframes")
 pSpec := import("@platforma-sdk/workflow-tengo:pframes.spec")
+exportLabels := import(":export-labels")
 exportInput := import(":export-input")
 resources := import(":resources")
 feats := import("@platforma-sdk/workflow-tengo:feats")
@@ -244,12 +245,7 @@ wf.body(func(args) {
 	ll.assert(len(labelCols) <= 1, "expected at most 1 label column, got %d", len(labelCols))
 	labelTsvFile := undefined
 	if len(labelCols) == 1 {
-		lt := pframes.tsvFileBuilder()
-		lt.mem("2GiB") 
-		lt.cpu(1) 
-		lt.setAxisHeader("pl7.app/sampleId", "sampleId")
-		lt.add(labelCols[0], { header: "label" })
-		labelTsvFile = lt.build()
+		labelTsvFile = exportLabels(labelCols[0])
 	}
 
 	// Optional subset: only its clonotypes enter the spectratypes. The trace roots in the filter

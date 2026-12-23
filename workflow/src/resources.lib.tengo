@@ -1,14 +1,22 @@
+units := import("@platforma-sdk/workflow-tengo:units")
+
+// A flat PT formula preserves the initial allocation and allows OOM retries.
+fixed := func(wf, bytes) {
+	wf.memSlope(0).memFloor(bytes).memIntercept(bytes)
+}
+
 size := func(wf, hasBlobSize, slope) {
 	// Older backends cannot determine input size.
 	// Preserve the previous 16 GiB allocation on those backends.
 	if hasBlobSize {
 		wf.memSlope(slope)
 	} else {
-		wf.mem("16GiB")
+		fixed(wf, 16 * units.GiB)
 	}
 }
 
 export {
+	sizeLabels: func(wf) { fixed(wf, 2 * units.GiB) },
 	sizeExport: func(wf, hasBlobSize) { size(wf, hasBlobSize, 18) },
 	sizeCalculation: func(wf, hasBlobSize) { size(wf, hasBlobSize, 13) }
 }
